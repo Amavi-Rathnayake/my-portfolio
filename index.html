@@ -548,8 +548,48 @@
           <textarea id="editDesc" rows="2" class="input-ed"></textarea>
         </div>
         <div>
-          <label for="editPhoto" class="block text-xs font-semibold mb-1">Cover Photo URL (e.g. ./assets/build.jpg or https://...)</label>
-          <input id="editPhoto" class="input-ed" placeholder="./assets/pc-fan-purifier.jpg">
+          <label for="editFullDesc" class="block text-xs font-semibold mb-1">Overview &amp; Architecture</label>
+          <textarea id="editFullDesc" rows="3" class="input-ed"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editPhoto" class="block text-xs font-semibold mb-1">Cover Photo URL</label>
+            <input id="editPhoto" class="input-ed" placeholder="./assets/pc-fan-purifier.jpg">
+          </div>
+          <div>
+            <label for="editCircuit" class="block text-xs font-semibold mb-1">Circuit Diagram URL</label>
+            <input id="editCircuit" class="input-ed" placeholder="./assets/circuit.png">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editContribution" class="block text-xs font-semibold mb-1">Individual Contribution</label>
+            <textarea id="editContribution" rows="2" class="input-ed"></textarea>
+          </div>
+          <div>
+            <label for="editTechDocs" class="block text-xs font-semibold mb-1">Technical Documentation</label>
+            <textarea id="editTechDocs" rows="2" class="input-ed"></textarea>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editTesting" class="block text-xs font-semibold mb-1">Testing Results</label>
+            <textarea id="editTesting" rows="2" class="input-ed"></textarea>
+          </div>
+          <div>
+            <label for="editCompEvent" class="block text-xs font-semibold mb-1">Competition / Event</label>
+            <input id="editCompEvent" class="input-ed" placeholder="Event name">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editCompAward" class="block text-xs font-semibold mb-1">Award / Placement</label>
+            <input id="editCompAward" class="input-ed" placeholder="Finalist / Winner">
+          </div>
+          <div>
+            <label for="editEvidence" class="block text-xs font-semibold mb-1">Evidence Link</label>
+            <input id="editEvidence" class="input-ed" placeholder="https://...">
+          </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
@@ -1326,10 +1366,34 @@
       document.getElementById("editDate").value = item?.date || "2026";
       document.getElementById("editTitle").value = item?.title || "";
       document.getElementById("editDesc").value = item?.description || "";
+      document.getElementById("editFullDesc").value = item?.fullDescription || "";
       document.getElementById("editPhoto").value = (item?.photos && item.photos[0]) || "";
+      document.getElementById("editCircuit").value = (item?.circuits && item.circuits[0]) || "";
+      document.getElementById("editContribution").value = item?.contribution || "";
+      document.getElementById("editTechDocs").value = item?.techDocs || "";
+      document.getElementById("editTesting").value = item?.testing || "";
+      document.getElementById("editCompEvent").value = item?.competition?.event || "";
+      document.getElementById("editCompAward").value = item?.competition?.award || "";
+      document.getElementById("editEvidence").value = item?.evidence || "";
       document.getElementById("editModalTitle").textContent = item?.id ? "Edit Entry" : "Add Entry";
       document.getElementById("editModal").classList.add("show");
     }
+
+    document.getElementById("detailEditBtn").onclick = () => {
+      if (!ownerUnlocked) return document.getElementById("ownerModal").classList.add("show");
+      const item = data.entries.find(x => x.id === activeDetailId);
+      if (item) openEditModal(item);
+    };
+
+    document.getElementById("detailDeleteBtn").onclick = () => {
+      if (!ownerUnlocked) return document.getElementById("ownerModal").classList.add("show");
+      if (!activeDetailId) return;
+      data.entries = data.entries.filter(x => x.id !== activeDetailId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      closeDetailView();
+      render();
+      autoSaveToGitHub(data);
+    };
 
     document.getElementById("closeEditX").onclick = () => document.getElementById("editModal").classList.remove("show");
     document.getElementById("cancelEdit").onclick = () => document.getElementById("editModal").classList.remove("show");
@@ -1372,6 +1436,7 @@
       e.preventDefault();
       const id = document.getElementById("editId").value || String(Date.now());
       const photoUrl = document.getElementById("editPhoto").value.trim();
+      const circuitUrl = document.getElementById("editCircuit").value.trim();
       const existing = data.entries.find(x => x.id === id);
       const nextItem = normalizeEntry({
         ...(existing || {}),
@@ -1380,7 +1445,18 @@
         date: document.getElementById("editDate").value.trim() || "2026",
         title: document.getElementById("editTitle").value.trim(),
         description: document.getElementById("editDesc").value.trim(),
-        photos: photoUrl ? [photoUrl] : []
+        fullDescription: document.getElementById("editFullDesc").value.trim(),
+        evidence: document.getElementById("editEvidence").value.trim(),
+        photos: photoUrl ? [photoUrl] : [],
+        circuits: circuitUrl ? [circuitUrl] : [],
+        contribution: document.getElementById("editContribution").value.trim(),
+        techDocs: document.getElementById("editTechDocs").value.trim(),
+        testing: document.getElementById("editTesting").value.trim(),
+        competition: {
+          ...(existing?.competition || {}),
+          event: document.getElementById("editCompEvent").value.trim(),
+          award: document.getElementById("editCompAward").value.trim()
+        }
       });
       if (existing) {
         data.entries = data.entries.map(x => x.id === id ? nextItem : x);
@@ -1390,6 +1466,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       document.getElementById("editModal").classList.remove("show");
       render();
+      if (activeDetailId === id) openDetailView(id);
       autoSaveToGitHub(data);
     };
 
