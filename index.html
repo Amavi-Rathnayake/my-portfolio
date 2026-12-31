@@ -1491,8 +1491,7 @@
       e.preventDefault();
       const id = document.getElementById("editId").value || String(Date.now());
       const photoList = document.getElementById("editPhoto").value
-        .split(/[
-,]+/)
+        .split(/[\n,]+/)
         .map(s => s.trim())
         .filter(Boolean);
       const circuitUrl = document.getElementById("editCircuit").value.trim();
