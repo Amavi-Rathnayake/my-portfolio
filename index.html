@@ -500,6 +500,11 @@
           <div id="detailCompetitionBox" class="space-y-2.5 text-sm text-[var(--muted)]"></div>
         </div>
       </section>
+
+      <section class="project-card">
+        <h2 class="serif-display text-2xl sm:text-3xl font-normal m-0 mb-3">Proof Videos<span class="accent-dot">.</span></h2>
+        <div id="detailVideosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
     </article>
   </div>
 
@@ -551,15 +556,23 @@
           <label for="editFullDesc" class="block text-xs font-semibold mb-1">Overview &amp; Architecture</label>
           <textarea id="editFullDesc" rows="3" class="input-ed"></textarea>
         </div>
+        <div>
+          <label for="editPhoto" class="block text-xs font-semibold mb-1">Project Photos (comma or new line separated, e.g. ./assets/1.1.jpg, ./assets/1.2.png)</label>
+          <textarea id="editPhoto" rows="2" class="input-ed" placeholder="./assets/1.1.jpg, ./assets/1.2.png, ./assets/1.3.jpg, ./assets/1.4.jpg"></textarea>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="editPhoto" class="block text-xs font-semibold mb-1">Cover Photo URL</label>
-            <input id="editPhoto" class="input-ed" placeholder="./assets/pc-fan-purifier.jpg">
+            <label for="editCircuit" class="block text-xs font-semibold mb-1">Circuit Diagram URL</label>
+            <input id="editCircuit" class="input-ed" placeholder="./assets/circuit.jpg">
           </div>
           <div>
-            <label for="editCircuit" class="block text-xs font-semibold mb-1">Circuit Diagram URL</label>
-            <input id="editCircuit" class="input-ed" placeholder="./assets/circuit.png">
+            <label for="editVideo1" class="block text-xs font-semibold mb-1">Proof Video 1 URL</label>
+            <input id="editVideo1" class="input-ed" placeholder="./assets/airpurifier video.mp4">
           </div>
+        </div>
+        <div>
+          <label for="editVideo2" class="block text-xs font-semibold mb-1">Proof Video 2 URL</label>
+          <input id="editVideo2" class="input-ed" placeholder="./assets/demo2.mp4">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -694,8 +707,14 @@
           description: "DIY compact air purifier built using PC cooling fans for quiet, low-power airflow.",
           fullDescription: "Designed and assembled a low-cost air purifier powered by DC PC fans to circulate air through filtration media with minimal noise and power draw.",
           evidence: "",
-          photos: ["./assets/pc-fan-purifier.jpg"],
-          circuits: [],
+          photos: [
+            "./assets/1.1.jpg",
+            "./assets/1.2.png",
+            "./assets/1.3.jpg",
+            "./assets/1.4.jpg"
+          ],
+          circuits: ["./assets/circuit.jpg"],
+          videos: ["./assets/airpurifier video.mp4"],
           contribution: "Fan selection, airflow ducting, power rail wiring, and assembly.",
           techDocs: "12V DC fan wiring notes, intake/exhaust orientation, and filter clearance checks.",
           testing: "Verified steady airflow and thermal stability during continuous bench runs.",
@@ -806,6 +825,7 @@
         evidence: e.evidence || "",
         photos: Array.isArray(e.photos) ? e.photos : [],
         circuits: Array.isArray(e.circuits) ? e.circuits : [],
+        videos: Array.isArray(e.videos) ? e.videos : [],
         contribution: e.contribution || "",
         techDocs: e.techDocs || "",
         testing: e.testing || "",
@@ -851,6 +871,27 @@
       }
     }
 
+    function safeMediaSrc(s = "") {
+      const v = String(s || "").trim();
+      if (!v) return "";
+      if (v.startsWith("data:image/")) return v;
+      if (v.startsWith("./") || v.startsWith("../") || v.startsWith("assets/") || v.startsWith("/")) {
+        if (v.startsWith("//")) return "";
+        return encodeURI(v);
+      }
+      return safeUrl(v);
+    }
+
+    function safeVideoSrc(s = "") {
+      const v = String(s || "").trim();
+      if (!v) return "";
+      if (v.startsWith("./") || v.startsWith("../") || v.startsWith("assets/") || v.startsWith("/")) {
+        if (v.startsWith("//")) return "";
+        return encodeURI(v);
+      }
+      return safeUrl(v);
+    }
+
     function safeEmail(s = "") {
       const v = String(s || "").trim();
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : "";
@@ -884,7 +925,7 @@
             <div>
               ${(() => {
                 const cover = (item.photos && item.photos[0]) || (item.circuits && item.circuits[0]) || "";
-                const safeCover = (typeof cover === "string" && (cover.startsWith("data:image/") || safeUrl(cover))) ? cover : "";
+                const safeCover = safeMediaSrc(cover);
                 if (safeCover) {
                   return `<div class="relative aspect-video rounded-xl overflow-hidden border border-[var(--line)] bg-[var(--surface-2)] mb-4">
                     <img src="${esc(safeCover)}" alt="${esc(item.title)}" class="w-full h-full object-cover">
@@ -1037,7 +1078,7 @@
 
     function renderGalleryGrid(containerId, urls, label) {
       const box = document.getElementById(containerId);
-      const clean = (urls || []).filter(u => typeof u === "string" && (u.startsWith("data:image/") || safeUrl(u)));
+      const clean = (urls || []).map(safeMediaSrc).filter(Boolean);
       box.innerHTML = clean.length ? clean.map((src, i) => `
         <button type="button" data-lightbox-src="${esc(src)}" data-lightbox-caption="${esc(`${label} ${i + 1}`)}" class="group relative aspect-video rounded-xl overflow-hidden border border-[var(--line)] bg-[var(--surface-2)] cursor-pointer p-0">
           <img src="${esc(src)}" alt="${esc(`${label} ${i + 1}`)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
@@ -1071,7 +1112,7 @@
 
       const comp = item.competition || {};
       const compLink = safeUrl(comp.link);
-      const compPhoto = (typeof comp.photo === "string" && (comp.photo.startsWith("data:image/") || safeUrl(comp.photo))) ? comp.photo : "";
+      const compPhoto = safeMediaSrc(comp.photo);
       const compBox = document.getElementById("detailCompetitionBox");
       const parts = [];
       if (comp.event) parts.push(`<div><strong class="text-[var(--ink)]">Event:</strong> ${esc(comp.event)}</div>`);
@@ -1079,6 +1120,18 @@
       if (compLink) parts.push(`<div><a href="${esc(compLink)}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--accent-blue)]">Certificate / Event Page ↗</a></div>`);
       if (compPhoto) parts.push(`<button type="button" data-lightbox-src="${esc(compPhoto)}" data-lightbox-caption="Competition Evidence" class="mt-2 rounded-xl overflow-hidden border border-[var(--line)] bg-[var(--surface-2)] p-1 cursor-pointer block"><img src="${esc(compPhoto)}" alt="Competition evidence" class="max-h-48 object-contain rounded-lg"></button>`);
       compBox.innerHTML = parts.length ? parts.join("") : `<div>No competition or exhibition evidence recorded yet.</div>`;
+
+      const videosGrid = document.getElementById("detailVideosGrid");
+      const cleanVideos = (item.videos || []).map(safeVideoSrc).filter(Boolean);
+      videosGrid.innerHTML = cleanVideos.length ? cleanVideos.map((vSrc, i) => `
+        <div class="rounded-xl overflow-hidden border border-[var(--line)] bg-black">
+          <video controls preload="metadata" class="w-full aspect-video object-contain bg-black">
+            <source src="${esc(vSrc)}">
+            Your browser does not support video playback.
+          </video>
+          <div class="px-3 py-2 text-xs text-[var(--muted)] border-t border-[var(--line)] bg-[var(--surface-2)]">Proof Video ${i + 1}</div>
+        </div>
+      `).join("") : `<div class="col-span-full text-xs text-[var(--muted)]">No proof videos added yet.</div>`;
 
       document.getElementById("detailView").classList.add("show");
       document.getElementById("detailView").scrollTop = 0;
@@ -1367,8 +1420,10 @@
       document.getElementById("editTitle").value = item?.title || "";
       document.getElementById("editDesc").value = item?.description || "";
       document.getElementById("editFullDesc").value = item?.fullDescription || "";
-      document.getElementById("editPhoto").value = (item?.photos && item.photos[0]) || "";
+      document.getElementById("editPhoto").value = (item?.photos || []).join(", ");
       document.getElementById("editCircuit").value = (item?.circuits && item.circuits[0]) || "";
+      document.getElementById("editVideo1").value = (item?.videos && item.videos[0]) || "";
+      document.getElementById("editVideo2").value = (item?.videos && item.videos[1]) || "";
       document.getElementById("editContribution").value = item?.contribution || "";
       document.getElementById("editTechDocs").value = item?.techDocs || "";
       document.getElementById("editTesting").value = item?.testing || "";
@@ -1435,8 +1490,16 @@
     document.getElementById("editForm").onsubmit = e => {
       e.preventDefault();
       const id = document.getElementById("editId").value || String(Date.now());
-      const photoUrl = document.getElementById("editPhoto").value.trim();
+      const photoList = document.getElementById("editPhoto").value
+        .split(/[
+,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
       const circuitUrl = document.getElementById("editCircuit").value.trim();
+      const videoList = [
+        document.getElementById("editVideo1").value.trim(),
+        document.getElementById("editVideo2").value.trim()
+      ].filter(Boolean);
       const existing = data.entries.find(x => x.id === id);
       const nextItem = normalizeEntry({
         ...(existing || {}),
@@ -1447,8 +1510,9 @@
         description: document.getElementById("editDesc").value.trim(),
         fullDescription: document.getElementById("editFullDesc").value.trim(),
         evidence: document.getElementById("editEvidence").value.trim(),
-        photos: photoUrl ? [photoUrl] : [],
+        photos: photoList,
         circuits: circuitUrl ? [circuitUrl] : [],
+        videos: videoList,
         contribution: document.getElementById("editContribution").value.trim(),
         techDocs: document.getElementById("editTechDocs").value.trim(),
         testing: document.getElementById("editTesting").value.trim(),
