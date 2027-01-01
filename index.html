@@ -169,7 +169,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 90;
       display: none;
       align-items: center;
       justify-content: center;
@@ -190,17 +190,20 @@
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
     }
 
+    /* Always above detailView (70), modals (90), and lightbox (95) so popups appear immediately where you edit */
     .toast {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      z-index: 80;
-      padding: 0.7rem 1rem;
+      z-index: 120;
+      padding: 0.75rem 1.05rem;
       border-radius: 12px;
-      border: 1px solid var(--line);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
       background: var(--surface-2);
       color: var(--ink);
       font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
@@ -234,7 +237,6 @@
     }
     .lightbox-overlay.show { display: flex; }
 
-    /* View-only visitor mode hides all editing/mutation controls */
     html.viewer-mode [data-edit],
     html.viewer-mode [data-delete],
     html.viewer-mode [data-add-cat],
@@ -296,18 +298,21 @@
       <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] mb-7">
         <div class="relative w-7 h-7 rounded-full overflow-hidden bg-[var(--surface-2)] border border-[var(--line)] flex items-center justify-center text-[11px] font-bold">
           <img id="heroAvatarImg" alt="Profile avatar" class="w-full h-full object-cover hidden">
-          <span id="heroAvatarInitials">KP</span>
+          <span id="heroAvatarInitials">AR</span>
         </div>
-        <span id="heroMetaLine" class="text-xs text-[var(--muted)] font-medium">Physics &amp; Electronics • Year 2</span>
+        <span id="heroMetaLine" class="text-xs text-[var(--muted)] font-medium">Physics &amp; Electronics • Year 1</span>
       </div>
 
-      <h1 id="heroHeadline" class="serif-display text-4xl sm:text-6xl md:text-7xl font-normal leading-[1.06] max-w-4xl mx-auto">
-        Hey, I&rsquo;m <span class="font-semibold">Amavi</span>. I&rsquo;m a Hey,
-        I&rsquo;m a Physics and Electronics undergraduate with a passion for technology, innovation, and creative problem-solving. I enjoy exploring new concepts, building hands-on projects, and turning ideas into practical solutions.<span class="accent-dot">.</span>
+      <h1 id="heroHeadline" class="serif-display text-4xl sm:text-6xl md:text-7xl font-normal leading-[1.08] max-w-4xl mx-auto">
+        Hey, I&rsquo;m <span class="font-semibold">Amavi</span>. I&rsquo;m a builder of technical projects, circuits, and research notes, with a genuine obsession for making useful things<span class="accent-dot">.</span>
       </h1>
 
-      <p id="heroIntro" class="mt-6 text-base sm:text-lg text-[var(--muted)] max-w-2xl mx-auto">
-        A collection of my academic journey, technical projects, achievements, and everything I create along the way.
+      <p id="heroTagline" class="mt-6 text-sm sm:text-base text-[var(--muted)] max-w-2xl mx-auto leading-relaxed">
+        This portfolio brings together my academic journey, technical projects, research interests, competitions, and achievements as I continue to grow in science and technology.
+      </p>
+
+      <p id="heroIntro" class="mt-2.5 text-xs sm:text-sm text-[var(--muted)]/85 max-w-xl mx-auto">
+        Documenting my academic milestones, hands-on electronics builds, competitions, and written notes in one clean place.
       </p>
 
       <div class="mt-8 flex items-center justify-center gap-3 flex-wrap">
@@ -401,7 +406,7 @@
       <div class="project-card flex flex-col md:flex-row items-start md:items-center gap-6">
         <div class="relative w-20 h-20 rounded-2xl overflow-hidden bg-[var(--surface-2)] border border-[var(--line)] shrink-0 flex items-center justify-center text-xl font-bold">
           <img id="aboutAvatarImg" alt="About portrait" class="w-full h-full object-cover hidden">
-          <span id="aboutAvatarInitials">KP</span>
+          <span id="aboutAvatarInitials">AR</span>
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="serif-display text-3xl sm:text-4xl font-normal m-0">About<span class="accent-dot">.</span></h2>
@@ -416,6 +421,72 @@
       <span id="modeBadge">View-Only Visitor Mode</span>
     </footer>
   </main>
+
+  <!-- Profile Edit Modal -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <form class="modal-card !max-w-xl" id="profileForm">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h2 id="profileModalTitle" class="serif-display text-2xl font-normal m-0">Edit Profile</h2>
+        <button type="button" id="closeProfileX" class="btn-ed !py-1 !px-2.5 text-xs">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profName" class="block text-xs font-semibold mb-1">Full Name</label>
+            <input id="profName" class="input-ed" required placeholder="Amavi Rathnayake">
+          </div>
+          <div>
+            <label for="profCourse" class="block text-xs font-semibold mb-1">Field / Degree</label>
+            <input id="profCourse" class="input-ed" placeholder="Physics & Electronics">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profYear" class="block text-xs font-semibold mb-1">Year / Status</label>
+            <input id="profYear" class="input-ed" placeholder="Year 1">
+          </div>
+          <div>
+            <label for="profPhotoUrl" class="block text-xs font-semibold mb-1">Avatar URL or Data URI</label>
+            <input id="profPhotoUrl" class="input-ed" placeholder="./assets/avatar.jpg or https://...">
+          </div>
+        </div>
+        <div>
+          <label for="profPhotoFile" class="block text-xs font-semibold mb-1">Or Upload Avatar Image</label>
+          <input id="profPhotoFile" type="file" accept="image/*" class="input-ed !py-1.5 text-xs">
+        </div>
+        <div>
+          <label for="profTagline" class="block text-xs font-semibold mb-1">Hero Tagline (under headline)</label>
+          <textarea id="profTagline" rows="2" class="input-ed"></textarea>
+        </div>
+        <div>
+          <label for="profIntro" class="block text-xs font-semibold mb-1">Secondary Intro Line</label>
+          <textarea id="profIntro" rows="2" class="input-ed"></textarea>
+        </div>
+        <div>
+          <label for="profAbout" class="block text-xs font-semibold mb-1">About Section</label>
+          <textarea id="profAbout" rows="3" class="input-ed"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="profWebsite" class="block text-xs font-semibold mb-1">Website</label>
+            <input id="profWebsite" class="input-ed" placeholder="https://...">
+          </div>
+          <div>
+            <label for="profGithub" class="block text-xs font-semibold mb-1">GitHub</label>
+            <input id="profGithub" class="input-ed" placeholder="https://github.com/...">
+          </div>
+          <div>
+            <label for="profEmail" class="block text-xs font-semibold mb-1">Email</label>
+            <input id="profEmail" class="input-ed" placeholder="you@example.com">
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" id="cancelProfile" class="btn-ed">Cancel</button>
+        <button type="submit" class="btn-ed primary">Save &amp; Sync GitHub</button>
+      </div>
+    </form>
+  </div>
 
   <!-- Owner Passcode Modal -->
   <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
@@ -674,8 +745,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // =========================================================================
+    // [EDIT HERE - 1] PASSCODE & STORAGE KEYS (No coding needed)
+    // =========================================================================
+    const OWNER_PASSCODE = "2026"; // Change your Owner Unlock passcode here
     const STORAGE_KEY = "academicPortfolioV1";
-    const OWNER_PASSCODE = "2026"; // Change this before publishing if you want a custom passcode
+    const GH_CFG_KEY = "portfolioGithubAutoSaveV1";
     let ownerUnlocked = false;
 
     const CATEGORIES = [
@@ -686,20 +761,41 @@
       { id: "leadership", name: "Leadership & contribution", icon: "🤝", desc: "Demonstrating, mentoring, and volunteering." }
     ];
 
+    // =========================================================================
+    // [EDIT HERE - 2] YOUR PROFILE & PROJECTS DATA
+    // Tip: You can also edit directly on the website after clicking "Owner Unlock".
+    // =========================================================================
     const STARTER = {
       profile: {
         name: "Amavi Rathnayake",
+        tagline: "This portfolio brings together my academic journey, technical projects, research interests, competitions, and achievements as I continue to grow in science and technology.",
         intro: "Documenting my academic milestones, hands-on electronics builds, competitions, and written notes in one clean place.",
         about: "I am an undergraduate interested in understanding how science and technology solve real-world problems. This site documents my coursework, builds, research, and leadership milestones.",
         course: "Physics & Electronics",
         interest: "IoT & Hardware",
-        year: "Year 2",
+        year: "Year 1",
         website: "https://360-compo.vercel.app/",
         github: "https://github.com",
         email: "hello@example.com",
         photo: ""
       },
       entries: [
+        {
+          id: "e-proj-dual-touch",
+          category: "projects",
+          title: "Dual-Mode Touch Switch",
+          date: "2026",
+          description: "555 timer & RC-timed touch switch with copper-wire electrodes, Manual On/Off and Timer modes, and custom PCB design.",
+          fullDescription: "Designed and prototyped a dual-mode capacitive/touch-triggered switching module built around a 555 timer IC, an RC timing network, and exposed copper-wire touch electrodes. Supports Manual On/Off (latching toggle) and Timer Mode (automatic shutoff via RC timing), including a custom single-sided PCB layout.",
+          evidence: "",
+          photos: ["./assets/touch-pcb-top.jpg", "./assets/touch-pcb-bottom.jpg"],
+          circuits: ["./assets/touch-schematic.png"],
+          videos: ["./assets/touch-demo.mp4"],
+          contribution: "Designed 555 & RC timing circuit, created custom PCB layout, fabricated copper-wire touch pads, and verified both modes.",
+          techDocs: "555 timer IC, RC timing branch (T ≈ 1.1 RC), mode selector switch, LED status indicator, and custom PCB footprint.",
+          testing: "Confirmed clean mode switching, LED feedback, PCB continuity, and repeatable touch actuation.",
+          competition: { event: "360 Compo Hardware Build", award: "Custom PCB Prototype", link: "", photo: "" }
+        },
         {
           id: "e-proj-pc-purifier",
           category: "projects",
@@ -721,7 +817,6 @@
           testing: "Verified steady airflow and thermal stability during continuous bench runs.",
           competition: { event: "", award: "", link: "", photo: "" }
         },
-
         {
           id: "e-proj-1",
           category: "projects",
@@ -736,21 +831,6 @@
           techDocs: "Static web reference; JSON-backed component specs and verification checklists.",
           testing: "Cross-checked against manufacturer datasheets across 40+ common passives and regulators.",
           competition: { event: "", award: "", link: "", photo: "" }
-        },
-        {
-          id: "e-proj-2",
-          category: "projects",
-          title: "NE555 & UA741 Touch Switch",
-          date: "2026",
-          description: "Dual-mode capacitive and pulse touch-switch prototype with NE555 timing and UA741 signal conditioning.",
-          fullDescription: "Built a dual-mode touch switch combining a UA741 comparator stage with an NE555 monostable/toggle timer, supporting both momentary pulse and latched switching.",
-          evidence: "",
-          photos: [],
-          circuits: [],
-          contribution: "Schematic capture, breadboard validation, hysteresis tuning, and enclosure wiring.",
-          techDocs: "5V/12V rail decoupling, 100k input bias network, flyback protection diode on relay output.",
-          testing: "Verified clean debounce under 50Hz mains hum; measured 1.8s–12s adjustable pulse window.",
-          competition: { event: "Faculty Electronics Showcase", award: "Commended Prototype", link: "", photo: "" }
         },
         {
           id: "e-comp-1",
@@ -815,6 +895,9 @@
       ]
     };
 
+    // =========================================================================
+    // [SYSTEM LOGIC - No need to edit below unless you want to]
+    // =========================================================================
     function normalizeEntry(e) {
       return {
         id: String(e.id || Date.now()),
@@ -847,8 +930,10 @@
       document.documentElement.classList.toggle("viewer-mode", !ownerUnlocked);
       document.getElementById("ownerModeBtn").textContent = ownerUnlocked ? "Lock View" : "Owner Unlock";
       document.getElementById("modeBadge").textContent = ownerUnlocked
-        ? "Owner Edit Mode (Export JSON to publish to GitHub)"
+        ? "Owner Edit Mode (Auto-saves locally & to GitHub)"
         : "View-Only Visitor Mode";
+      const ghBtn = document.getElementById("ghSetupBtn");
+      if (ghBtn) ghBtn.classList.toggle("hidden", !ownerUnlocked);
     }
 
     function showToast(msg) {
@@ -856,7 +941,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function esc(s = "") {
@@ -905,8 +990,9 @@
 
     function setAvatar(imgEl, initialsEl, photo, name) {
       initialsEl.textContent = initialsFrom(name);
-      if (photo) {
-        imgEl.src = photo;
+      const safePhoto = safeMediaSrc(photo);
+      if (safePhoto) {
+        imgEl.src = safePhoto;
         imgEl.classList.remove("hidden");
         initialsEl.classList.add("hidden");
       } else {
@@ -1009,6 +1095,7 @@
       document.getElementById("heroMetaLine").textContent = `${p.course || "Portfolio"} • ${p.year || "Current"}`;
       document.getElementById("heroHeadline").innerHTML =
         `Hey, I&rsquo;m <span class="font-semibold">${esc(firstName)}</span>. I&rsquo;m a builder of technical projects, circuits, and research notes, with a genuine obsession for making useful things<span class="accent-dot">.</span>`;
+      document.getElementById("heroTagline").textContent = p.tagline || "";
       document.getElementById("heroIntro").textContent = p.intro || "";
       document.getElementById("aboutText").textContent = p.about || "";
       document.getElementById("footerCopy").textContent = `${p.name || "Portfolio"} • ${data.entries.length} entries`;
@@ -1174,23 +1261,62 @@
       showToast("Entry JSON exported");
     };
 
-    function handleCardClick(e) {
-      if (e.target.closest("a[href]")) return;
-      if (e.target.closest("[data-edit]") || e.target.closest("[data-delete]")) {
-        if (!ownerUnlocked) {
-          document.getElementById("ownerModal").classList.add("show");
-          return;
-        }
-        showToast("Use local JSON import/export or GitHub to publish edits");
-        return;
-      }
-      const card = e.target.closest("[data-open-detail]");
-      if (card) openDetailView(card.dataset.openDetail);
+    // Profile Edit Modal
+    function openProfileModal() {
+      const p = data.profile;
+      document.getElementById("profName").value = p.name || "";
+      document.getElementById("profCourse").value = p.course || "";
+      document.getElementById("profYear").value = p.year || "";
+      document.getElementById("profPhotoUrl").value = p.photo || "";
+      document.getElementById("profPhotoFile").value = "";
+      document.getElementById("profTagline").value = p.tagline || "";
+      document.getElementById("profIntro").value = p.intro || "";
+      document.getElementById("profAbout").value = p.about || "";
+      document.getElementById("profWebsite").value = p.website || "";
+      document.getElementById("profGithub").value = p.github || "";
+      document.getElementById("profEmail").value = p.email || "";
+      document.getElementById("profileModal").classList.add("show");
     }
+    document.getElementById("aboutEditBtn").onclick = () => {
+      if (!ownerUnlocked) return document.getElementById("ownerModal").classList.add("show");
+      openProfileModal();
+    };
+    document.getElementById("closeProfileX").onclick = () => document.getElementById("profileModal").classList.remove("show");
+    document.getElementById("cancelProfile").onclick = () => document.getElementById("profileModal").classList.remove("show");
+    document.getElementById("profileForm").onsubmit = e => {
+      e.preventDefault();
+      const applySave = photoVal => {
+        data.profile = {
+          ...data.profile,
+          name: document.getElementById("profName").value.trim() || "Portfolio",
+          course: document.getElementById("profCourse").value.trim(),
+          year: document.getElementById("profYear").value.trim(),
+          photo: photoVal,
+          tagline: document.getElementById("profTagline").value.trim(),
+          intro: document.getElementById("profIntro").value.trim(),
+          about: document.getElementById("profAbout").value.trim(),
+          website: document.getElementById("profWebsite").value.trim(),
+          github: document.getElementById("profGithub").value.trim(),
+          email: document.getElementById("profEmail").value.trim()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        document.getElementById("profileModal").classList.remove("show");
+        render();
+        showToast("Profile saved! Syncing to GitHub...");
+        autoSaveToGitHub(data);
+      };
+      const file = document.getElementById("profPhotoFile").files?.[0];
+      const typedUrl = document.getElementById("profPhotoUrl").value.trim();
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => applySave(String(reader.result || typedUrl));
+        reader.readAsDataURL(file);
+      } else {
+        applySave(typedUrl);
+      }
+    };
 
-    ["projectsStrip", "competitionsStrip", "researchFeed", "academicFeed", "leadershipStrip", "categorySections"]
-      .forEach(id => { document.getElementById(id).onclick = handleCardClick; });
-
+    // Owner Unlock
     document.getElementById("ownerModeBtn").onclick = () => {
       if (ownerUnlocked) {
         ownerUnlocked = false;
@@ -1254,6 +1380,7 @@
         openQuickSearch();
       } else if (e.key === "Escape") {
         if (document.getElementById("lightboxModal").classList.contains("show")) return closeLightbox();
+        if (document.getElementById("profileModal").classList.contains("show")) return document.getElementById("profileModal").classList.remove("show");
         if (document.getElementById("searchModal").classList.contains("show")) return document.getElementById("searchModal").classList.remove("show");
         if (document.getElementById("ownerModal").classList.contains("show")) return document.getElementById("ownerModal").classList.remove("show");
         if (document.getElementById("detailView").classList.contains("show")) closeDetailView();
@@ -1299,7 +1426,6 @@
       e.target.value = "";
     };
 
-    // Load cached local draft only if owner unlocked; visitors always see STARTER data embedded in the file
     try {
       const cached = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (cached && cached.profile && Array.isArray(cached.entries)) {
@@ -1307,8 +1433,6 @@
       }
     } catch {}
 
-
-    const GH_CFG_KEY = "portfolioGithubAutoSaveV1";
     function loadGhConfig() {
       try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || "null"); } catch { return null; }
     }
@@ -1319,8 +1443,7 @@
     function buildUpdatedHtmlWithStarter(nextData) {
       const serialized = JSON.stringify(nextData, null, 2);
       const markerStart = "const STARTER = {";
-      const markerEnd = "    function normalizeEntry(e)";
-      const startIdx = document.documentElement.outerHTML.indexOf(markerStart);
+      const markerEnd = "// [SYSTEM LOGIC";
       const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       const s = rawHtml.indexOf(markerStart);
       const e = rawHtml.indexOf(markerEnd);
@@ -1371,19 +1494,12 @@
           const errText = await putRes.text();
           throw new Error(errText || `HTTP ${putRes.status}`);
         }
-        showToast("Auto-saved to GitHub! Vercel is updating.");
+        showToast("Saved & synced to GitHub! Vercel is updating.");
       } catch (err) {
-        showToast("GitHub sync failed — check token/repo settings.");
+        showToast("Saved locally — GitHub sync failed (check token/repo).");
         console.error(err);
       }
     }
-
-    const prevSyncOwnerUI = syncOwnerUI;
-    syncOwnerUI = function() {
-      prevSyncOwnerUI();
-      const ghBtn = document.getElementById("ghSetupBtn");
-      if (ghBtn) ghBtn.classList.toggle("hidden", !ownerUnlocked);
-    };
 
     document.getElementById("ghSetupBtn").onclick = () => {
       const cfg = loadGhConfig() || {};
@@ -1448,6 +1564,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       closeDetailView();
       render();
+      showToast("Entry deleted! Syncing to GitHub...");
       autoSaveToGitHub(data);
     };
 
@@ -1460,7 +1577,7 @@
       b.onclick = () => { if (!ownerUnlocked) return document.getElementById("ownerModal").classList.add("show"); openEditModal({ category: b.dataset.addCat }); };
     });
 
-    handleCardClick = function(e) {
+    function handleCardClick(e) {
       if (e.target.closest("a[href]")) return;
       const editBtn = e.target.closest("[data-edit]");
       const delBtn = e.target.closest("[data-delete]");
@@ -1478,13 +1595,14 @@
           data.entries = data.entries.filter(x => x.id !== delBtn.dataset.delete);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           render();
+          showToast("Entry deleted! Syncing to GitHub...");
           autoSaveToGitHub(data);
           return;
         }
       }
       const card = e.target.closest("[data-open-detail]");
       if (card) openDetailView(card.dataset.openDetail);
-    };
+    }
     ["projectsStrip", "competitionsStrip", "researchFeed", "academicFeed", "leadershipStrip", "categorySections"]
       .forEach(id => { document.getElementById(id).onclick = handleCardClick; });
 
@@ -1531,6 +1649,7 @@
       document.getElementById("editModal").classList.remove("show");
       render();
       if (activeDetailId === id) openDetailView(id);
+      showToast(existing ? "Changes saved! Syncing to GitHub..." : "Entry added! Syncing to GitHub...");
       autoSaveToGitHub(data);
     };
 
